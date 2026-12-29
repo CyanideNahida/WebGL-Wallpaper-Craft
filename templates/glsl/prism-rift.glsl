@@ -14,19 +14,19 @@
 const float INV_SQRT2 = 0.70710678;
 
 // Computes signed perpendicular distance from the -45deg diagonal passing
-// through `u_Rift.xy`, with an eye-safe quiet zone around the anchor (s = 0)
-// so bass-driven waves never wiggle across a character's pupils.
-float riftDistance(vec4 rift, vec2 screen, float time, out float eyeSafe) {
+// through `u_Rift.xy`, with a focal safe zone around the anchor (s = 0)
+// so bass-driven waves never wiggle across sensitive focal details.
+float riftDistance(vec4 rift, vec2 screen, float time, out float focalSafe) {
   vec2 pt  = vec2(gl_FragCoord.x, screen.y - gl_FragCoord.y);
   vec2 rel = pt - rift.xy;
   float scale = rift.z;
   float d = (rel.x + rel.y) * INV_SQRT2; // < 0: Realm A (top-left), > 0: Realm B (bottom-right)
   float s = (rel.x - rel.y) * INV_SQRT2; // tangent coordinate along the seam
 
-  eyeSafe = smoothstep(75.0 * scale, 175.0 * scale, abs(s));
+  focalSafe = smoothstep(75.0 * scale, 175.0 * scale, abs(s));
   float wave = sin(s / (26.0 * scale) - time * 7.2)
              + 0.45 * sin(s / (11.0 * scale) + time * 11.4);
-  return d + wave * (2.5 * scale) * rift.w * eyeSafe;
+  return d + wave * (2.5 * scale) * rift.w * focalSafe;
 }
 
 // Smooth anti-aliased realm weight: 0.0 = Realm A, 1.0 = Realm B
@@ -78,8 +78,8 @@ vec4 shadeLivingRiftSeam(
 ) {
   if (rift.z <= 0.0) return vec4(0.0);
   float scale = rift.z;
-  float eyeSafe;
-  float dRift = riftDistance(rift, screen, time, eyeSafe);
+  float focalSafe;
+  float dRift = riftDistance(rift, screen, time, focalSafe);
 
   // Taper seam brightness softly near the outermost screen corners
   vec2 uv = gl_FragCoord.xy / max(vec2(1.0), screen);
@@ -94,9 +94,9 @@ vec4 shadeLivingRiftSeam(
   float auraB = exp(-max(0.0,  dRift) / (5.2 * scale)) * 0.28 * edgeTaper;
 
   // Bass-reactive chromatic micro-tremor (strictly 0 when rift.w == 0)
-  float shift = (2.2 * scale) * rift.w * eyeSafe;
-  float caA = rift.w * eyeSafe * exp(-abs(dRift + shift) / (1.4 * scale)) * 0.42;
-  float caB = rift.w * eyeSafe * exp(-abs(dRift - shift) / (1.4 * scale)) * 0.42;
+  float shift = (2.2 * scale) * rift.w * focalSafe;
+  float caA = rift.w * focalSafe * exp(-abs(dRift + shift) / (1.4 * scale)) * 0.42;
+  float caB = rift.w * focalSafe * exp(-abs(dRift - shift) / (1.4 * scale)) * 0.42;
 
   vec3 rgb = coreRgb * core
            + realmAGlowRgb * (auraA + caA)
