@@ -1,0 +1,14 @@
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+build-data/
+output/
+.runtime/
+.render-*/
+*.mp4
+*.flac
+*.wav
+*.ogg
+*.psd
+*.zip
