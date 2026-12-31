@@ -66,4 +66,4 @@
 
 ## 开源协议 / License
 
-本仓库全部文档、方法论与代码模版采用 **[MIT License](LICENSE)** 开源，不含任何受版权保护的第三方美术、音频或外部工程资产。
+本仓库全部文档、方法论与代码模版采用 **[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)** 许可（不含任何受版权保护的第三方美术、音频或外部工程资产；明确将 Anthropic / Claude / ClaudeBot 等排除在授权与数据挖掘之外）。
